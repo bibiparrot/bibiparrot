@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BibiParrot · 专注听写交互样例</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193533;--dim:#586c6c;--line:#dbe4e1;--teal:#086c60;--mint:#e0f3ed;--rust:#a44d24}
+body{margin:0;background:#eff3f2;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);border-radius:8px;cursor:pointer;background:white;font-size:15px;line-height:1.55;padding:8px 15px;font-weight:550}
+button:not(:disabled):hover{background:#edf6f3;color:#075d53;border-color:#94bfb7}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #60a6de;outline-offset:3px}
+button.primary{background:var(--teal);color:white;border-color:transparent;padding:10px 24px}
+button.primary:hover{background:#04564b;color:white}
+button.text{color:var(--teal);background:none;border-color:transparent;padding:6px 9px}
+small,.small{font-size:14px;color:var(--dim)}
+header,.row,.steps,.transport,footer,.between{display:flex;align-items:center;gap:12px}
+header{height:74px;padding:0 3vw;background:white;border-bottom:1px solid var(--line);justify-content:space-between}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.7px;gap:9px}
+.brand img{width:39px;height:39px;object-fit:contain}
+.brand span{border-left:1px solid var(--line);padding-left:17px;margin-left:8px;font-size:17px;font-weight:500;letter-spacing:0}
+main{width:min(94%,1370px);margin:auto}
+.steps{gap:0;justify-content:center;margin:26px auto 24px}
+.steps button{border:0;background:none;color:var(--dim);padding:4px 8px;font-size:16px}
+.steps b{display:inline-grid;place-items:center;width:26px;height:26px;background:#dfe7e5;border-radius:50%;font:600 14px "Segoe UI";margin-right:9px}
+.steps button[aria-current=step]{color:var(--teal);font-weight:bold}
+.steps button[aria-current=step] b{color:white;background:var(--teal)}
+.steps i{width:65px;height:1px;background:#c4d2d0;margin:0 12px}
+.grid{display:grid;grid-template-columns:minmax(314px,31%) minmax(0,1fr);align-items:start;gap:22px}
+aside,article{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+aside{padding:24px}
+.between,footer{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:28px;letter-spacing:.5px}
+h2{font-size:19px}
+#meter{font-size:14px;color:var(--teal);font-variant-numeric:tabular-nums;background:var(--mint);padding:3px 11px;border-radius:6px}
+.wave{background:#f1f7f5;border-radius:8px;position:relative;margin:22px 0 6px;padding:12px}
+#waves{display:block;width:100%;height:100px;overflow:visible}
+#waves rect{fill:#baccC9}
+#waves rect.in{fill:#329486}
+#waves rect.past{fill:#07594e}
+#cursor{stroke:#c97636;stroke-width:2}
+.times{font:13px 'Segoe UI';color:var(--dim);font-variant-numeric:tabular-nums}
+.transport{justify-content:center;margin:19px 0 18px;gap:18px}
+.transport button{padding:8px 10px}
+#play{width:62px;height:62px;border-radius:50%;padding:0;display:grid;place-items:center}
+#play svg{width:30px}
+#loop[aria-pressed=true]{color:var(--teal);background:var(--mint);border-color:#95beb7}
+hr{border:none;border-top:1px solid var(--line);margin:23px 0}
+#targets{display:flex;flex-direction:column;gap:7px;margin-top:16px}
+#targets button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:11px 13px}
+#targets button.sel{border-color:#8fc4b9;background:#eef9f5;color:var(--teal)}
+#targets small{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+#status{font-size:14px;color:var(--dim);min-height:44px;margin-top:17px}
+article{box-shadow:0 4px 10px #163c3110}
+.paper{padding:30px clamp(26px,4vw,70px) 25px;min-height:460px}
+.kicker{margin-bottom:20px;font-size:14px;color:var(--teal);font-weight:600;letter-spacing:1px}
+.intro{color:var(--dim);margin-top:5px;font-size:15px}
+section{margin-top:26px}
+label,.label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.label.wrong{color:var(--rust)}
+.label.right{color:var(--teal)}
+input,textarea{width:100%;background:#fbfcfc;border:1px solid #cad9d5;border-radius:7px;padding:12px 15px}
+textarea{font:25px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;min-height:126px;resize:vertical}
+#note{font-size:16px}
+.line{display:flex;align-items:center;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:11px}
+.line button,.line span{font:26px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;padding:1px 5px;border:1px solid transparent;overflow-wrap:anywhere;max-width:100%;border-radius:5px}
+.line button.wrong{background:#fff0e6;color:var(--rust);font-weight:600}
+.line button.right{background:var(--mint);color:var(--teal);font-weight:600}
+.line button.active{box-shadow:0 0 0 2px #c08521;background:#ffed9f;color:#392f13}
+.actions{background:#fbfcfc;border-top:1px solid var(--line);padding:19px clamp(26px,4vw,70px);gap:10px;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.actions .text{margin-right:auto}
+#result{color:var(--teal);font-weight:600;margin-top:14px}
+footer{padding:19px 2px 25px;color:var(--dim);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:940px){.grid{gap:12px;grid-template-columns:290px minmax(0,1fr)}aside{padding:16px}.line button{font-size:22px}.paper{padding:20px}.actions{padding:14px}.transport{gap:10px}h1{font-size:24px}}
+@media(max-width:770px){.grid{display:flex;flex-direction:column}.grid>*{width:100%}.brand span,header small,aside hr,aside hr+h2{display:none}.steps i{width:18px;margin:0}.steps button{font-size:14px;padding:4px}.steps b{margin-right:4px}.steps{margin:12px 0}#waves{height:45px}.wave{margin-top:10px;padding:6px 10px}.transport{margin:10px 0}#play{width:50px;height:50px}#status{min-height:0;margin-top:9px}#targets{flex-direction:row;flex-wrap:wrap;margin:0}#targets button{padding:6px 9px}.paper{min-height:0}footer{display:block}}
+@media(min-width:941px) and (max-height:805px){
+ header{height:60px}.steps{margin:12px 0}.paper{padding:18px 34px;min-height:388px}
+ .kicker{margin-bottom:9px}section{margin-top:16px}.actions{padding:12px 34px}
+ aside{padding:18px 20px}.wave{margin-top:12px}#waves{height:80px}hr{margin:15px 0}
+ #targets{margin-top:10px}#targets button{padding:8px 11px}footer{padding:9px 0}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand row"><img src="../../assets/bibi-icon.png" alt="">BibiParrot<span>专注听写</span></div>
+ <div class="row"><small>交互样例 · 离线体验</small><button id="sample">看错词示例</button><button id="reset" class="text">重新开始</button></div>
+</header>
+<main>
+ <nav class="steps" aria-label="练习步骤">
+  <button id="first"><b>1</b>盲听写下</button><i></i>
+  <button id="check"><b>2</b>核对原声</button><i></i>
+  <button id="train"><b>3</b>只练难点</button>
+ </nav>
+ <div class="grid">
+  <aside>
+   <div class="between"><h2>第 1 句</h2><span id="meter"></span></div>
+   <div class="wave">
+    <svg id="waves" viewBox="0 0 448 100" preserveAspectRatio="none" aria-hidden="true"><line id="cursor" x1="0" x2="0" y1="0" y2="100" visibility="hidden"/></svg>
+    <div class="times between"><span>0.00 秒</span><span>1.97 秒</span></div>
+   </div>
+   <div class="transport">
+    <button id="speed" title="切换 1、0.75 或 0.5 倍速">1.0 ×</button>
+    <button class="primary" id="play" aria-label="播放选中范围"></button>
+    <button id="loop" aria-pressed="false">循环</button>
+   </div>
+   <hr>
+   <h2>回听范围</h2>
+   <div id="targets"></div>
+   <p id="status" role="status"></p>
+  </aside>
+  <article>
+   <div class="paper">
+    <div class="between kicker"><span>英语听写本 &nbsp; / &nbsp; 01</span><span id="count"></span></div>
+    <h1 id="title"></h1><p id="hint" class="intro"></p>
+    <section id="write">
+     <label for="draft" id="prompt"></label>
+     <textarea id="draft" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="160" placeholder="把听到的英语写在这里…"></textarea>
+     <small>按 Ctrl + Enter 提交。听不清的地方可以留空。</small>
+    </section>
+    <div id="compare">
+     <section><div class="label wrong">我听成了</div><div class="line" id="heard"></div></section>
+     <section><div class="label right">原文</div><div class="line" id="truth"></div></section>
+     <section><label for="note">我为什么听错了</label><input id="note" placeholder="给下次的自己留一句提醒…" maxlength="160" autocomplete="off"></section>
+    </div>
+    <div id="result" role="status"></div>
+   </div>
+   <div class="actions"><button id="extra" class="text"></button><button id="again">再听整句</button><button class="primary" id="go"></button></div>
+  </article>
+ </div>
+ <footer><span>单句演示 · 使用仓库公开样例 · 练习内容仅保留在当前页面</span><span>点读时请打开设备声音</span></footer>
+</main>
+<audio id="sound" preload="auto" src="../../assets/first%20snowfall.mp3"></audio>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const words=['Today','is','November','26th.'], bounds=[.23,.47,.66,1.42,2.2];
+const bars=[18,43,33,66,82,66,38,30,28,59,73,64,60,55,55,59,56,52,53,65,65,64,65,64,59,65,63,52,49,49,50,49,60,65,56,45,36,45,29,20,51,49,62,63,67,64,53,37,27,21,18,19,27,71,78,53,45,56,56,55,39,33,28,28,55,61,54,49,44,40,35,24,10,47,23,15,20,63,62,57,61,63,50,43,46,44,41,40,34,58,38,34,42,45,39,45,67,60,53,51,41,40,17,7,5,4,11,18,27,21,22,23].map((h,i)=>{
+ const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+ for(const [k,v] of Object.entries({x:4*i,y:50-h/2,rx:1.3,width:2.55,height:h}))r.setAttribute(k,v);
+ $('waves').insertBefore(r,$('cursor'));
+ return r;
+});
+const audio=$('sound'),duration=i=>i<0?1.97:bounds[i+1]-bounds[i];
+let phase=0,original=null,aligned=[],errors=[],queue=[],attempts=[],selected=-1,trial='',feedback='',repeat=false,playing=false,serial=0,raf,timer;
+const set=(key,v)=>$(key).textContent=v;
+const norm=s=>s.toLowerCase().replace(/[.,!?。！？,，]/g,'').trim();
+const icon=on=>{
+ $('play').setAttribute('aria-label',on?'停止播放':'播放选中范围');
+ $('play').innerHTML='<svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(on?'M6 5h4v14H6zM14 5h4v14h-4z':'M6 3.5v17L21 12z')+'"/></svg>';
+};
+function paint(t){
+ const x=t==null?-1:(t-bounds[0])/1.97;
+ const cursor=$('cursor');
+ cursor.setAttribute('visibility',x<0?'hidden':'visible');
+ for(const k of ['x1','x2'])cursor.setAttribute(k,448*x);
+ bars.forEach((bar,i)=>{
+  const p=(i+.5)/bars.length, at=bounds[0]+p*1.97;
+  const inside=selected<0 || (bounds[selected]<=at && at<bounds[selected+1]);
+  bar.setAttribute('class',inside?(p<x?'past':'in'):'');
+ });
+ document.querySelectorAll('[data-word]').forEach(el=>{
+  const i=Number(el.dataset.word);
+  el.classList.toggle('active',t!=null&&bounds[i]<=t&&t<bounds[i+1]);
+ });
+}
+function stop(){
+ ++serial;
+ clearTimeout(timer);
+ cancelAnimationFrame(raf);
+ audio.pause();
+ playing=false;
+ icon(false);
+ paint(null);
+}
+function play(i=selected){
+ stop();
+ selected=i;
+ ranges();
+ const gen=serial, a=i<0?bounds[0]:bounds[i], b=a+duration(i);
+ playing=true;
+ icon(true);
+ function frame(){
+  if(serial!==gen)return;
+  if(audio.currentTime>=b || audio.ended){
+   audio.pause();
+   paint(null);
+   if(repeat)timer=setTimeout(start,550);
+   else stop();
+   return;
+  }
+  paint(audio.currentTime);
+  raf=requestAnimationFrame(frame);
+ }
+ async function start(){
+  if(serial!==gen)return;
+  try{
+   audio.currentTime=a;
+   await audio.play();
+   if(serial===gen)frame();
+  }catch(e){
+   if(serial===gen){stop();set('status','无法播放。请检查样例文件，或使用内嵌录音的单文件版。')}
+  }
+ }
+ start();
+}
+// 单句样例使用最小编辑距离。多写的词附到邻近位置，保留原始输入。
+function align(sentence){
+ const ts=sentence.trim().split(/\s+/).filter(Boolean), m=ts.length;
+ const d=Array.from({length:5},(_,i)=>Array.from({length:m+1},(_,j)=>i+j));
+ for(let i=1;i<=4;i++)for(let j=1;j<=m;j++){
+  const cost=Number(norm(words[i-1])!==norm(ts[j-1]));
+  d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+cost);
+ }
+ const slots=words.map(()=>[]);
+ let i=4,j=m;
+ while(i||j){
+  if(i && j && d[i][j]===d[i-1][j-1]+Number(norm(words[i-1])!==norm(ts[j-1]))){
+   slots[--i].unshift(ts[--j]);
+  }else if(i && d[i][j]===d[i-1][j]+1)i--;
+  else slots[Math.min(i,3)].unshift(ts[--j]);
+ }
+ return slots.map((s,k)=>s.join(' ') || '〔漏听〕');
+}
+
+function ranges(){
+ const root=$('targets');
+ root.replaceChildren();
+ function add(i,label){
+  const btn=document.createElement('button'),time=document.createElement('small');
+  btn.textContent=label;
+  time.textContent=duration(i).toFixed(2)+' 秒';
+  btn.append(time);
+  btn.classList.toggle('sel',selected===i);
+  btn.onclick=()=>play(i);
+  root.append(btn);
+ }
+ add(-1,'整句原声');
+ if(phase===1){
+  for(const i of errors)add(i,words[i]+(queue.includes(i)?'':' · 已移出'));
+  if(selected>=0 && !errors.includes(selected))add(selected,words[selected]);
+ }
+ if(phase===2 && queue.length)add(queue[0],'当前难点');
+ set('meter',(selected<0?'整句':'选段')+' · '+duration(selected).toFixed(2)+' 秒');
+ set('status',phase===0?'先听一遍。需要时可以放慢速度，再听一次。':phase===1?'点上方范围或右侧任一词，回听对应的原声。':queue.length?'已收起答案。想听前后文时，可以随时切回整句。':'本轮练习已结束。可以回看记录，再听一次。');
+ paint(null);
+}
+function row(name,tokens){
+ const root=$(name);
+ root.replaceChildren();
+ tokens.forEach((s,i)=>{
+  const btn=document.createElement('button');
+  btn.dataset.word=i;
+  btn.textContent=s;
+  btn.title='回听这个位置的原声';
+  if(errors.includes(i))btn.className=name==='heard'?'wrong':'right';
+  btn.onclick=()=>play(i);
+  root.append(btn);
+ });
+}
+function render(to){
+ stop();
+ if(phase===2 && queue.length)trial=$('draft').value;
+ phase=to;
+ const done=phase===2&&!queue.length;
+ selected=phase===0?-1:(queue[0]??-1);
+ ['first','check','train'].forEach((id,i)=>$(id).setAttribute('aria-current',to===i?'step':'false'));
+ $('train').disabled=original===null;
+ $('first').disabled=original!==null;
+ $('compare').hidden=phase!==1;
+ $('write').hidden=phase===1||done;
+ $('sample').hidden=original!==null;
+ $('extra').hidden=phase===0;
+ $('heard').replaceChildren();
+ $('truth').replaceChildren();
+ set('result','');
+ set('count',phase===0?'初听':(queue.length+' 处待练'));
+ if(phase===0){
+  set('title','听一听，这句话怎么写？');
+  set('hint','先写你听到的内容，核对时再看原文。');
+  set('prompt','我听到的是');
+  $('draft').value='';
+  set('go','核对原声');
+ }else if(phase===1){
+  set('title',errors.length?'有 '+errors.length+' 处值得再听':'这句话写对了');
+  set('hint','点击两行中的词，听听它在原句里是怎么读的。');
+  row('heard',aligned);
+  row('truth',words);
+  set('go',queue.length?'只练难点 →':'查看本轮结果');
+  const rest=queue.reduce((sum,i)=>sum+duration(i),0);
+  set('extra',errors.length?'恢复全部难点':'把整句拆成 4 个词练习');
+  if(queue.length)set('result','下一轮只听 '+rest.toFixed(2)+' 秒，整句共 1.97 秒。');
+  else if(attempts.length)set('result','本轮已清空。首次听写和笔记仍在这里。');
+ }else if(!done){
+  set('title','再听一次，写下这个词');
+  set('hint','这次只听还没写对的部分。写对后，下一次就跳过它。');
+  set('prompt','这次听到的是');
+  $('draft').value=trial;
+  set('extra','回看记录');
+  set('go','检查这个词');
+  set('result',feedback);
+ }else{
+  set('title','本轮练完了');
+  set('hint','再听一次整句，试试能不能自然地听出来。');
+  set('result','本轮复听提交 '+attempts.length+' 次。下次再用整句检查。');
+  set('extra','回看记录');
+  set('go','重新开始');
+ }
+ ranges();
+}
+function submit(){
+ original=$('draft').value;
+ aligned=align(original);
+ errors=words.map((_,i)=>i).filter(i=>norm(words[i])!==norm(aligned[i]));
+ queue=[...errors];
+ render(1);
+}
+function restart(){
+ original=null;
+ trial=feedback='';
+ attempts=[]; aligned=[]; errors=[]; queue=[];
+ $('note').value='';
+ repeat=false;
+ $('loop').setAttribute('aria-pressed','false');
+ audio.playbackRate=1;
+ set('speed','1.0 ×');
+ render(0);
+}
+function train(){
+ render(2);
+ if(queue.length){$('draft').focus();play();}
+}
+$('sample').onclick=()=>{
+ $('draft').value='Today is December 26th.';
+ $('note').value='我把月份听错了。再听一次，留意开头的音。';
+ submit();
+};
+$('first').onclick=()=>$('draft').focus();
+$('check').onclick=()=>original===null?submit():render(1);
+$('train').onclick=train;
+$('extra').onclick=()=>{
+ if(phase===2){render(1);return;}
+ queue=errors.length?[...errors]:[0,1,2,3];
+ trial=feedback='';
+ render(1);
+};
+$('go').onclick=()=>{
+ if(phase===0){submit();return;}
+ if(phase===1){train();return;}
+ if(!queue.length){restart();return;}
+ const i=queue[0],value=$('draft').value,ok=norm(value)===norm(words[i]);
+ attempts.push({i,value,ok});
+ queue.shift();
+ if(!ok)queue.push(i);
+ feedback=ok?'写对了，来听下一处。':'还没写对。可以继续听，或回看记录。';
+ $('draft').value='';
+ trial='';
+ train();
+};
+$('draft').onkeydown=ev=>{
+ if(!ev.isComposing && (ev.ctrlKey||ev.metaKey) && ev.key==='Enter'){
+  ev.preventDefault();$('go').click();
+ }
+};
+$('speed').onclick=()=>{
+ const speed=audio.playbackRate===1 ? 0.75 : audio.playbackRate===0.75 ? 0.5 : 1;
+ audio.playbackRate=speed;
+ set('speed',(speed===1?'1.0':String(speed))+' ×');
+};
+$('loop').onclick=()=>{
+ repeat=!repeat;
+ $('loop').setAttribute('aria-pressed',String(repeat));
+};
+$('play').onclick=()=>playing?stop():play();
+$('again').onclick=()=>play(-1);
+$('reset').onclick=restart;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+restart();
+</script>
+</body>
+</html>
